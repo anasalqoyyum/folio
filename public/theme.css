@@ -16,18 +16,22 @@
   scrollbar-color: var(--line) transparent;
   caret-color: var(--accent);
 }
+
 * {
   box-sizing: border-box;
 }
+
 body {
   margin: 0 auto;
   padding: clamp(18px, 5vw, 64px);
   overflow-wrap: anywhere;
 }
+
 article {
   max-width: 69ch;
   margin: auto;
 }
+
 h1,
 h2,
 h3 {
@@ -38,25 +42,30 @@ h3 {
   text-wrap: balance;
   margin: 1.45em 0 0.5em;
 }
+
 h1 {
   font-size: clamp(2rem, 5vw, 3rem);
   margin-top: 0;
 }
+
 a {
   color: var(--accent);
   text-underline-offset: 0.2em;
 }
+
 hr {
   border: 0;
   border-top: 1px solid var(--line);
   margin: 2rem 0;
 }
+
 blockquote {
   margin: 1.5em 0;
   padding: 0.25em 1.3em;
   background: var(--panel);
   color: var(--muted);
 }
+
 pre,
 code {
   background: var(--panel);
@@ -64,10 +73,12 @@ code {
   border-radius: 5px;
   padding: 0.15em 0.3em;
 }
+
 pre {
   overflow: auto;
   padding: 1em;
 }
+
 table {
   border-collapse: collapse;
   display: block;
@@ -75,21 +86,25 @@ table {
   overflow: auto;
   font-variant-numeric: tabular-nums;
 }
+
 td,
 th {
   padding: 0.55em 1em;
   border-bottom: 1px solid var(--line);
   text-align: left;
 }
+
 img,
 video,
 svg {
   max-width: 100%;
 }
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
+
 ::selection {
   color: var(--paper);
   background: var(--accent);

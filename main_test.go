@@ -11,13 +11,22 @@ import (
 )
 
 func TestShares(t *testing.T) {
+
 	db, err := database(":memory:")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	a := App{db: db, master: "owner", agent: "agent", owner: "https://test", public: "https://test"}
+
+	a := App{
+		db:     db,
+		master: "owner",
+		agent:  "agent",
+		owner:  "https://test",
+		public: "https://test",
+	}
 	h := a.routes("")
+
 	call := func(method, path string, body M, cookie *http.Cookie) *httptest.ResponseRecorder {
 		b, _ := json.Marshal(body)
 		r := httptest.NewRequest(method, "https://test"+path, bytes.NewReader(b))
@@ -29,6 +38,7 @@ func TestShares(t *testing.T) {
 		h.ServeHTTP(w, r)
 		return w
 	}
+
 	for _, path := range []string{"/library", "/mcp", "/share"} {
 		if call("POST", path, nil, nil).Code != 401 {
 			t.Fatal(path)
@@ -43,6 +53,7 @@ func TestShares(t *testing.T) {
 		t.Fatal(err)
 	}
 	id := out.(M)["id"].(string)
+
 	share := func(body M) string {
 		body["artifact"] = id
 		body["version"] = version(Document{"Private", "markdown", "original"})
@@ -53,6 +64,7 @@ func TestShares(t *testing.T) {
 		}
 		return link.ID
 	}
+
 	frozen := share(M{"password": "abc", "cap": 1})
 	live := share(M{"live": true})
 	limited := share(M{"cap": 1})
@@ -63,15 +75,24 @@ func TestShares(t *testing.T) {
 	if _, err := a.save(id, Document{"Edited", "html", "revised"}); err != nil {
 		t.Fatal(err)
 	}
-	if call("POST", "/share", M{"artifact": id, "version": version(Document{"Private", "markdown", "original"})}, c).Code != 409 {
+	if call("POST", "/share", M{
+		"artifact": id,
+		"version":  version(Document{"Private", "markdown", "original"}),
+	}, c).Code != 409 {
 		t.Fatal("stale preview shared")
 	}
+
 	open := func(key, p string) *httptest.ResponseRecorder {
 		return call("POST", "/open", M{"id": key, "password": p}, nil)
 	}
-	if open(expired, "").Code != 410 || open(frozen, "bad").Code != 401 || !bytes.Contains(open(frozen, "abc").Body.Bytes(), []byte("original")) || open(frozen, "abc").Code != 410 || !bytes.Contains(open(live, "").Body.Bytes(), []byte("revised")) {
+	if open(expired, "").Code != 410 ||
+		open(frozen, "bad").Code != 401 ||
+		!bytes.Contains(open(frozen, "abc").Body.Bytes(), []byte("original")) ||
+		open(frozen, "abc").Code != 410 ||
+		!bytes.Contains(open(live, "").Body.Bytes(), []byte("revised")) {
 		t.Fatal("share rules")
 	}
+
 	results := make(chan int, 8)
 	var wg sync.WaitGroup
 	for range 8 {
@@ -79,6 +100,7 @@ func TestShares(t *testing.T) {
 	}
 	wg.Wait()
 	close(results)
+
 	wins := 0
 	for code := range results {
 		if code == 200 {
@@ -100,13 +122,22 @@ func TestShares(t *testing.T) {
 }
 
 func TestUploadAndHealth(t *testing.T) {
+
 	db, err := database(":memory:")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	a := App{db: db, master: "owner", agent: "agent", owner: "https://test", public: "https://test"}
+
+	a := App{
+		db:     db,
+		master: "owner",
+		agent:  "agent",
+		owner:  "https://test",
+		public: "https://test",
+	}
 	h := a.routes("")
+
 	request := func(method, path, token string, body any) *httptest.ResponseRecorder {
 		b, _ := json.Marshal(body)
 		r := httptest.NewRequest(method, "https://test"+path, bytes.NewReader(b))
@@ -121,6 +152,7 @@ func TestUploadAndHealth(t *testing.T) {
 			t.Fatal(p)
 		}
 	}
+
 	const path = "/api/artifacts"
 	doc := Document{"Plan", "html", "<p>private</p>"}
 	if request("POST", path, "owner", doc).Code != 401 || request("POST", path, "agent", Document{}).Code != 400 {
@@ -128,7 +160,8 @@ func TestUploadAndHealth(t *testing.T) {
 	}
 	res := request("POST", path, "agent", doc)
 	var uploaded struct{ ID, URL string }
-	if res.Code != 201 || json.Unmarshal(res.Body.Bytes(), &uploaded) != nil || uploaded.URL != "https://test/#"+uploaded.ID {
+	if res.Code != 201 || json.Unmarshal(res.Body.Bytes(), &uploaded) != nil ||
+		uploaded.URL != "https://test/#"+uploaded.ID {
 		t.Fatal(res.Body.String())
 	}
 	if stored, err := a.get(uploaded.ID); err != nil || stored != doc {

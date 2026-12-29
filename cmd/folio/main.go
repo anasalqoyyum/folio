@@ -17,6 +17,7 @@ import (
 )
 
 const version = "0.1.0"
+
 const usage = `folio upload [--title "Title"] FILE
 folio --version
 
@@ -43,6 +44,7 @@ func run(args []string, out io.Writer) error {
 	if args[0] != "upload" {
 		return errors.New(usage)
 	}
+
 	flags := flag.NewFlagSet("upload", flag.ContinueOnError)
 	flags.Usage = func() { fmt.Fprintln(out, usage) }
 	title := flags.String("title", "", "artifact title")
@@ -55,15 +57,22 @@ func run(args []string, out io.Writer) error {
 	if flags.NArg() != 1 {
 		return errors.New(usage)
 	}
+
 	path := flags.Arg(0)
 	ext := filepath.Ext(path)
-	format := map[string]string{".htm": "html", ".html": "html", ".md": "markdown", ".markdown": "markdown"}[strings.ToLower(ext)]
+	format := map[string]string{
+		".htm":      "html",
+		".html":     "html",
+		".md":       "markdown",
+		".markdown": "markdown",
+	}[strings.ToLower(ext)]
 	if format == "" {
 		return errors.New("expected an HTML or Markdown file")
 	}
 	if *title == "" {
 		*title = strings.TrimSuffix(filepath.Base(path), ext)
 	}
+
 	file, err := os.Open(path)
 	if err != nil {
 		return err
@@ -76,6 +85,7 @@ func run(args []string, out io.Writer) error {
 	if len(data) == 0 || len(data) > 4<<20 || !utf8.Valid(data) {
 		return errors.New("expected nonempty UTF-8 content up to 4 MiB")
 	}
+
 	base := strings.TrimRight(os.Getenv("FOLIO_URL"), "/")
 	token := os.Getenv("FOLIO_TOKEN")
 	if base == "" {
@@ -95,29 +105,45 @@ func run(args []string, out io.Writer) error {
 			}
 		}
 	}
+
 	u, err := url.Parse(base)
-	if err != nil || u.Hostname() == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || u.Path != "" || (u.Scheme != "https" && base != "http://127.0.0.1:4545") {
+	if err != nil || u.Hostname() == "" || u.User != nil ||
+		u.RawQuery != "" || u.Fragment != "" || u.Path != "" ||
+		(u.Scheme != "https" && base != "http://127.0.0.1:4545") {
 		return errors.New("FOLIO_URL must be an HTTPS origin or http://127.0.0.1:4545")
 	}
 	if token == "" {
 		return errors.New("set FOLIO_TOKEN to your agent token")
 	}
-	body, err := json.Marshal(map[string]string{"title": *title, "format": format, "content": string(data)})
+
+	body, err := json.Marshal(map[string]string{
+		"title":   *title,
+		"format":  format,
+		"content": string(data),
+	})
 	if err != nil {
 		return err
 	}
+
 	r, err := http.NewRequest("POST", base+"/api/artifacts", bytes.NewReader(body))
 	if err != nil {
 		return err
 	}
 	r.Header.Set("Content-Type", "application/json")
 	r.Header.Set("Authorization", "Bearer "+token)
-	client := http.Client{Timeout: 45 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+
+	client := http.Client{
+		Timeout: 45 * time.Second,
+		CheckRedirect: func(*http.Request, []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+	}
 	res, err := client.Do(r)
 	if err != nil {
 		return err
 	}
 	defer res.Body.Close()
+
 	var result struct{ URL, Error string }
 	err = json.NewDecoder(io.LimitReader(res.Body, 8192)).Decode(&result)
 	if res.StatusCode != 201 {

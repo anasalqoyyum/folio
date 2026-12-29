@@ -2,17 +2,17 @@ import { chromium } from "playwright";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+
 const env = Object.fromEntries(
   readFileSync(process.env.HOME + "/.config/folio/service.env", "utf8")
     .trim()
     .split("\n")
     .map((l) => l.split("=")),
 );
+
 const base = process.argv[2] || env.OWNER_URL;
-assert(
-  base === env.OWNER_URL || base === env.PUBLIC_URL,
-  "Use a configured Folio origin",
-);
+assert(base === env.OWNER_URL || base === env.PUBLIC_URL, "Use a configured Folio origin");
+
 function tool(name, args = {}) {
   const input =
     JSON.stringify({
@@ -25,7 +25,9 @@ function tool(name, args = {}) {
   assert(!out.isError, out.content[0].text);
   return out.content[0].text;
 }
+
 assert.match(tool("get_theme"), /--accent/);
+
 const browser = await chromium.launch({
   executablePath: process.env.CHROME,
   args: process.env.EDGE_IP
@@ -37,18 +39,22 @@ const browser = await chromium.launch({
       ]
     : [],
 });
+
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 page.setDefaultTimeout(5000);
 page.on("pageerror", (e) => console.error(e.message));
 page.on("console", (m) => {
   if (m.type() === "error") console.log(m.text().slice(0, 120));
 });
+
 const doc = {
   title: "Temporary check " + Date.now(),
   format: "markdown",
   content: "# Test heading\n\nHello.",
 };
+
 const { id } = JSON.parse(tool("create_artifact", doc));
+
 try {
   await page.goto(base);
   await page.fill("#login input", env.MASTER_PASSWORD);
@@ -59,11 +65,7 @@ try {
   await page.click('[data-filter="markdown"]');
   await page.frameLocator(".card iframe").getByText("Test heading").waitFor();
   await page.setViewportSize({ width: 375, height: 700 });
-  assert(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-  );
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByText(doc.title).click();
   await page.frameLocator("#reader iframe").getByText("Test heading").waitFor();
@@ -89,10 +91,7 @@ try {
   });
   await guest.fill("#login input", "guest");
   await guest.click("#login button");
-  await guest
-    .frameLocator("#reader iframe")
-    .getByText("Test heading")
-    .waitFor();
+  await guest.frameLocator("#reader iframe").getByText("Test heading").waitFor();
   await guest.reload();
   await guest.fill("#login input", "guest");
   await guest.click("#login button");
@@ -104,16 +103,9 @@ try {
   const live = await page.locator("#links input").first().inputValue();
   await guest.goto(live);
   await guest.click("#login button");
-  await guest
-    .frameLocator("#reader iframe")
-    .getByText("Script works")
-    .waitFor();
+  await guest.frameLocator("#reader iframe").getByText("Script works").waitFor();
   for (const p of [guest, page])
-    assert(
-      await p.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    );
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.locator("#links button").getByText("Revoke").first().click();
   await page.getByText(/Live ·/).waitFor({ state: "detached" });
   console.log(

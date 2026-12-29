@@ -9,9 +9,9 @@
     <script type="module" src="/app.js"></script>
   </head>
   <body>
-    <template id="brand"
-      ><span class="brand"
-        ><svg
+    <template id="brand">
+      <span class="brand">
+        <svg
           viewBox="0 0 36 36"
           width="34"
           height="34"
@@ -19,10 +19,12 @@
           stroke="currentColor"
           stroke-width="2.2"
         >
-          <path d="M5 30V7L21 3v23L5 30Zm5 1 16-2V6m-11 26h16V9" /></svg
-        >Folio</span
-      ></template
-    >
+          <path d="M5 30V7L21 3v23L5 30Zm5 1 16-2V6m-11 26h16V9" />
+        </svg>
+        Folio
+      </span>
+    </template>
+
     <main id="gate" hidden>
       <header></header>
       <div class="intro">
@@ -32,35 +34,36 @@
       </div>
       <form id="login">
         <h1>Open your library</h1>
-        <label id="passlabel"
-          >Master password<input
-            name="password"
-            type="password"
-            autocomplete="current-password"
-            maxlength="512"
-        /></label>
+        <label id="passlabel">
+          Master password
+          <input name="password" type="password" autocomplete="current-password" maxlength="512" />
+        </label>
         <p role="alert"></p>
         <button class="primary">Sign in</button>
       </form>
     </main>
+
     <main id="library" hidden>
       <header>
         <span class="context">Personal library</span>
         <div class="search">
           <svg viewBox="0 0 24 24">
             <circle cx="10" cy="10" r="7" />
-            <path d="M15 15l6 6" /></svg
-          ><input
+            <path d="M15 15l6 6" />
+          </svg>
+          <input
             id="search"
             type="search"
             placeholder="Search artifacts"
             aria-label="Search artifacts"
-          /><kbd>/</kbd>
+          />
+          <kbd>/</kbd>
         </div>
         <button id="logout">
           <svg viewBox="0 0 24 24">
-            <path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5" /></svg
-          >Sign out
+            <path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5" />
+          </svg>
+          Sign out
         </button>
       </header>
       <section>
@@ -69,21 +72,20 @@
           <div id="filters" role="group" aria-label="Filter artifacts">
             <button data-filter="all" aria-pressed="true">All artifacts</button>
             <button data-filter="html" aria-pressed="false">HTML</button>
-            <button data-filter="markdown" aria-pressed="false">
-              Markdown
-            </button>
+            <button data-filter="markdown" aria-pressed="false">Markdown</button>
             <button data-filter="shared" aria-pressed="false">
               <svg viewBox="0 0 24 24">
                 <path
                   id="link-icon"
                   d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2m3 6a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"
-                /></svg
-              >Shared
+                />
+              </svg>
+              Shared
             </button>
           </div>
           <div class="sort">
-            <svg viewBox="0 0 24 24"><path d="M8 4v16l-4-4m12 4V4l4 4" /></svg
-            ><select id="sort" aria-label="Sort artifacts">
+            <svg viewBox="0 0 24 24"><path d="M8 4v16l-4-4m12 4V4l4 4" /></svg>
+            <select id="sort" aria-label="Sort artifacts">
               <option value="updated">Last updated</option>
               <option value="oldest">Oldest first</option>
               <option value="title">Title</option>
@@ -94,71 +96,68 @@
         <div id="empty" hidden>
           <h2>Upload your first artifact</h2>
           <pre>folio upload ./plan.html</pre>
-          <a href="https://github.com/anasalqoyyum/folio#cli-setup"
-            >CLI setup</a
-          >
+          <a href="https://github.com/anasalqoyyum/folio#cli-setup">CLI setup</a>
         </div>
       </section>
     </main>
-    <template id="card"
-      ><a class="card"
-        ><div class="preview">
-          <iframe
-            sandbox=""
-            inert
-            tabindex="-1"
-            aria-hidden="true"
-            title="Static preview"
-          ></iframe>
+
+    <template id="card">
+      <a class="card">
+        <div class="preview">
+          <iframe sandbox="" inert tabindex="-1" aria-hidden="true" title="Static preview"></iframe>
         </div>
         <div class="caption">
-          <div><strong></strong><small></small></div>
+          <div>
+            <strong></strong>
+            <small></small>
+          </div>
           <svg class="shared" viewBox="0 0 24 24" aria-label="Shared">
             <use href="#link-icon" /></svg
           ><svg viewBox="0 0 24 24">
             <path d="M5 19 19 5M6 5h13v13" />
-          </svg></div></a
-    ></template>
+          </svg>
+        </div>
+      </a>
+    </template>
+
     <main id="reader" hidden>
       <nav>
-        <a href="/" id="back">Library</a><strong id="title"></strong
-        ><button id="remove">Delete</button
-        ><button class="primary" id="share">Share</button>
+        <a href="/" id="back">Library</a>
+        <strong id="title"></strong>
+        <button id="remove">Delete</button>
+        <button class="primary" id="share">Share</button>
       </nav>
       <iframe sandbox="allow-scripts" title="Artifact"></iframe>
     </main>
+
     <dialog>
       <header>
         <h2>Guest links</h2>
         <button id="close">Close</button>
       </header>
       <form id="create">
-        <label
-          >What guests see<select name="mode">
+        <label>
+          What guests see
+          <select name="mode">
             <option value="frozen">Frozen copy</option>
             <option value="live">Latest version, including future edits</option>
-          </select></label
-        >
-        <label
-          >Guest password <small>Optional</small
-          ><input
-            type="password"
-            name="password"
-            autocomplete="new-password"
-            maxlength="512"
-        /></label>
+          </select>
+        </label>
+        <label>
+          Guest password
+          <small>Optional</small>
+          <input type="password" name="password" autocomplete="new-password" maxlength="512" />
+        </label>
         <div class="pair">
-          <label
-            >View limit<input
-              type="number"
-              min="1"
-              step="1"
-              name="cap"
-              placeholder="Unlimited" /></label
-          ><label
-            >Expires at <small>Local time</small
-            ><input type="datetime-local" name="expires"
-          /></label>
+          <label>
+            View limit
+            <input type="number" min="1" step="1" name="cap" placeholder="Unlimited" />
+          </label>
+          <label>
+            Expires at
+            <small>Local time</small>
+            <input type="datetime-local" name="expires" />
+          </label>
         </div>
         <p role="alert"></p>
         <button class="primary">Create link</button>

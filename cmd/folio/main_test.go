@@ -15,6 +15,7 @@ func TestUploadValidation(t *testing.T) {
 	if err := os.WriteFile(file, []byte("hello"), 0600); err != nil {
 		t.Fatal(err)
 	}
+
 	for _, tc := range []struct{ path, url, msg string }{
 		{file, "https://example.invalid", "FOLIO_TOKEN"},
 		{file, "http://example.invalid", "HTTPS"},
