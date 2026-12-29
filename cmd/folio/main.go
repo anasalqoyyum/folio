@@ -16,7 +16,7 @@ import (
 	"unicode/utf8"
 )
 
-const version = "0.2.1"
+const version = "0.2.2"
 
 const usage = `folio upload [--title "Title"] FILE
 folio --version
