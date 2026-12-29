@@ -232,8 +232,14 @@ dialog::backdrop {
 }
 
 .actions input {
+  flex: 1 1 0;
+  width: 0;
   margin: 0;
   font-size: 0.9rem;
+}
+
+.actions button {
+  flex: none;
 }
 
 #remove:hover,
@@ -271,6 +277,11 @@ dialog::backdrop {
 
   .actions {
     flex-wrap: wrap;
+  }
+
+  .actions input {
+    flex: 1 1 100%;
+    width: 100%;
   }
 }
 
