@@ -1,0 +1,10 @@
+node_modules/
+/folio
+/public/app.js
+/dist/
+*.db*
+*.sqlite*
+.env*
+*.pem
+*.env
+*.token
