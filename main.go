@@ -181,7 +181,7 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 
 var md = goldmark.New(goldmark.WithExtensions(extension.GFM))
 
-const anchorScript = `<script>` +
+const frameScript = `<script>` +
 	`document.addEventListener("click",e=>{` +
 	`if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;` +
 	`const a=e.target instanceof Element&&e.target.closest("a[href^='#']");` +
@@ -192,6 +192,27 @@ const anchorScript = `<script>` +
 	`const t=id&&(document.getElementById(id)||document.getElementsByName(id)[0]);` +
 	`if(t)t.scrollIntoView();else if(!id||id.toLowerCase()==="top")scrollTo(0,0);` +
 	`});` +
+	`(()=>{` +
+	`const copy=s=>{` +
+	`const t=document.createElement("textarea");` +
+	`t.value=String(s);t.readOnly=true;` +
+	`t.style.cssText="position:fixed;left:-9999px;top:0;opacity:0";` +
+	`const p=document.activeElement;` +
+	`(document.body||document.documentElement).appendChild(t);` +
+	`t.focus({preventScroll:true});t.select();t.setSelectionRange(0,t.value.length);` +
+	`const ok=document.execCommand("copy");` +
+	`t.remove();` +
+	`if(p instanceof HTMLElement)p.focus({preventScroll:true});` +
+	`if(!ok)throw new DOMException("Copy failed","NotAllowedError");` +
+	`};` +
+	`const c=navigator.clipboard;` +
+	`if(c&&c.writeText){` +
+	`const w=c.writeText.bind(c);` +
+	`try{Object.defineProperty(c,"writeText",{configurable:true,value:s=>w(s).catch(()=>copy(s))})}catch{}` +
+	`}else{` +
+	`try{Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:s=>Promise.resolve().then(()=>copy(s))}})}catch{}` +
+	`}` +
+	`})();` +
 	`</script>`
 
 func preview(d Document) M {
@@ -215,7 +236,7 @@ func preview(d Document) M {
 			`media-src data: blob:; ` +
 			`form-action 'none'; ` +
 			`base-uri 'none'">` +
-			`<style>` + theme + `</style>` + anchorScript + content,
+			`<style>` + theme + `</style>` + frameScript + content,
 	}
 }
 
