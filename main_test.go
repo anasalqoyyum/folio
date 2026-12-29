@@ -87,6 +87,7 @@ func TestShares(t *testing.T) {
 		return call("POST", "/open", M{"id": key, "password": p}, nil)
 	}
 	if open(expired, "").Code != 410 ||
+		open(frozen, "").Code != 401 ||
 		open(frozen, "bad").Code != 401 ||
 		!bytes.Contains(open(frozen, "abc").Body.Bytes(), []byte("original")) ||
 		open(frozen, "abc").Code != 410 ||

@@ -1,6 +1,6 @@
 # Sharing and rendering
 
-Choose **Share** in the reader. A frozen link stores a snapshot. A live link shows the latest revision on each open. Guest passwords up to 72 bytes, view limits, and deadlines are optional. A landing page request or wrong password consumes no views. Opening the document counts once. The first limit reached closes the link. Deleting an artifact revokes its links and deletes its snapshots. Expiry cannot erase copies guests saved.
+Choose **Share** in the reader. A frozen link stores a snapshot. A live link shows the latest revision on each open. Guest passwords up to 72 bytes, view limits, and deadlines are optional. Links without a password open immediately; password-protected links prompt first. Link previews and wrong passwords consume no views. Opening the document counts once. The first limit reached closes the link. Deleting an artifact revokes its links and deletes its snapshots. Expiry cannot erase copies guests saved.
 
 ## Rendering
 

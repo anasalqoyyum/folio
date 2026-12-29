@@ -93,8 +93,6 @@ try {
   await guest.click("#login button");
   await guest.frameLocator("#reader iframe").getByText("Test heading").waitFor();
   await guest.reload();
-  await guest.fill("#login input", "guest");
-  await guest.click("#login button");
   await guest.getByText(/expired/).waitFor();
   await page.setViewportSize({ width: 375, height: 700 });
   await page.selectOption("#create select", "live");
@@ -102,7 +100,6 @@ try {
   await page.getByText(/Live ·/).waitFor();
   const live = await page.locator("#links input").first().inputValue();
   await guest.goto(live);
-  await guest.click("#login button");
   await guest.frameLocator("#reader iframe").getByText("Script works").waitFor();
   for (const p of [guest, page])
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

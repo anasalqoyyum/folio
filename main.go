@@ -181,6 +181,19 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 
 var md = goldmark.New(goldmark.WithExtensions(extension.GFM))
 
+const anchorScript = `<script>` +
+	`document.addEventListener("click",e=>{` +
+	`if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;` +
+	`const a=e.target instanceof Element&&e.target.closest("a[href^='#']");` +
+	`if(!a)return;` +
+	`e.preventDefault();` +
+	`let id=a.getAttribute("href").slice(1);` +
+	`try{id=decodeURIComponent(id)}catch{}` +
+	`const t=id&&(document.getElementById(id)||document.getElementsByName(id)[0]);` +
+	`if(t)t.scrollIntoView();else if(!id||id.toLowerCase()==="top")scrollTo(0,0);` +
+	`});` +
+	`</script>`
+
 func preview(d Document) M {
 	content := d.Content
 	if d.Format == "markdown" {
@@ -202,7 +215,7 @@ func preview(d Document) M {
 			`media-src data: blob:; ` +
 			`form-action 'none'; ` +
 			`base-uri 'none'">` +
-			`<style>` + theme + "</style>" + content,
+			`<style>` + theme + `</style>` + anchorScript + content,
 	}
 }
 
@@ -279,7 +292,7 @@ func (a *App) open(w http.ResponseWriter, r *http.Request) {
 	if gone(a.db.QueryRow("SELECT hash FROM shares"+valid, in.ID, time.Now().UnixMilli()).Scan(&hash)) {
 		return
 	}
-	if hash != nil && (len(in.Password) > 72 ||
+	if hash != nil && (len(in.Password) == 0 || len(in.Password) > 72 ||
 		bcrypt.CompareHashAndPassword([]byte(*hash), []byte(in.Password)) != nil) {
 		fail(w, 401, "Incorrect password.")
 		return

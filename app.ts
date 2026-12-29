@@ -51,6 +51,15 @@ function show(id: string) {
   for (const main of document.querySelectorAll("main")) main.hidden = main.id !== id;
 }
 
+class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
 async function api<T = unknown>(path: string, data?: unknown, method = data ? "POST" : "GET") {
   const res = await fetch(path, {
     method,
@@ -64,7 +73,7 @@ async function api<T = unknown>(path: string, data?: unknown, method = data ? "P
       document.title = "Sign in · Folio";
       show("gate");
     }
-    throw Error(result.error);
+    throw new ApiError(result.error, res.status);
   }
   return result as T;
 }
@@ -182,12 +191,32 @@ async function load() {
   $("#error").textContent = "";
   const id = location.hash.slice(1);
   if (guest) {
-    show("gate");
     $(".intro").hidden = true;
     $("#login h1").textContent = "Shared artifact";
-    $("#passlabel").firstChild!.textContent = "Guest password (if required)";
+    $("#passlabel").firstChild!.textContent = "Guest password";
     $("#login button").textContent = "Open artifact";
     for (const el of document.querySelectorAll<HTMLElement>("nav a,nav button")) el.hidden = true;
+    if (!id) {
+      $("#passlabel").hidden = true;
+      $("#login button").hidden = true;
+      $("#login p").textContent = "This link has expired or been revoked.";
+      show("gate");
+      return;
+    }
+    try {
+      read(await api<Preview>("/open", { id, password: "" }));
+    } catch (err) {
+      show("gate");
+      if (err instanceof ApiError && err.status === 401) {
+        $("#login input").focus();
+      } else {
+        if (err instanceof ApiError && err.status === 410) {
+          $("#passlabel").hidden = true;
+          $("#login button").hidden = true;
+        }
+        $("#login p").textContent = err instanceof Error ? err.message : "Request failed.";
+      }
+    }
     return;
   }
 
