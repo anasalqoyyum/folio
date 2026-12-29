@@ -185,9 +185,9 @@ curl -fsS https://folio.example.com/healthz
 
 ## Sign in
 
-Open your `OWNER_URL` and enter the `MASTER_PASSWORD` you set during configuration. The gallery starts empty until you [upload your first artifact](../cli/).
+Open your `OWNER_URL` and enter the `MASTER_PASSWORD` you set during configuration. The gallery starts empty until you [upload your first artifact](cli.md).
 
-<img src="../images/sign-in.png" width="520" alt="Folio homepage before sign-in, with the CLI upload command and master password form">
+<img src="images/sign-in.png" width="520" alt="Folio homepage before sign-in, with the CLI upload command and master password form">
 
 ## Health checks and updates
 
@@ -195,6 +195,6 @@ The unauthenticated endpoints `GET /healthz` and `GET /healtz` return HTTP 200 w
 
 To update a self-hosted instance, pull the latest commits in the checkout directory, run `pnpm install --frozen-lockfile && pnpm build`, and restart the `folio` service. Your environment files and SQLite database remain untouched.
 
-After editing the environment file, run `systemctl --user restart folio` for the local user service or `sudo systemctl restart folio` for the system service. A restart signs the owner out. See [security and backups](../security/) for token rotation.
+After editing the environment file, run `systemctl --user restart folio` for the local user service or `sudo systemctl restart folio` for the system service. A restart signs the owner out. See [security and backups](security.md) for token rotation.
 
-[Back to Folio](../../README.md)
+[Back to Folio](../README.md)

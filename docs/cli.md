@@ -1,6 +1,6 @@
 # CLI setup
 
-First [set up a server](../self-hosting/) or get the HTTPS origin and agent token from its owner.
+First [set up a server](self-hosting.md) or get the HTTPS origin and agent token from its owner.
 
 Download the binary for your operating system and architecture from [GitHub Releases](https://github.com/anasalqoyyum/folio/releases). Compare its SHA-256 hash with the entry in `SHA256SUMS`. On Linux x86-64, install it into a directory on your `PATH`:
 
@@ -25,4 +25,4 @@ Each upload creates a private artifact and prints its owner URL. The CLI accepts
 
 With no `FOLIO_URL`, the CLI connects to `http://127.0.0.1:4545`. For this local connection, the CLI reads `AGENT_TOKEN` from `~/.config/folio/agent.env` if `FOLIO_TOKEN` is unset.
 
-[Back to Folio](../../README.md)
+[Back to Folio](../README.md)

@@ -6,4 +6,4 @@ Choose **Share** in the reader. A frozen link stores a snapshot. A live link sho
 
 Folio renders GitHub Flavored Markdown with raw HTML disabled. Gallery previews run without scripts. The full reader allows inline JavaScript in a sandboxed iframe with restricted network access. Use self-contained HTML with inline assets. Documents that depend on scripts for initial rendering should include a static preview. Open interactive content only from sources you trust.
 
-[Back to Folio](../../README.md)
+[Back to Folio](../README.md)

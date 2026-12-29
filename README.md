@@ -13,7 +13,7 @@ Folio is a self-hosted library for HTML and Markdown artifacts. Publish from you
 
 ## CLI setup
 
-[Host Folio](docs/self-hosting/) and [configure the CLI](docs/cli/), then upload a file to get a private link.
+[Host Folio](docs/self-hosting.md) and [configure the CLI](docs/cli.md), then upload a file to get a private link.
 
 ```sh
 folio upload ./plan.html
@@ -22,6 +22,6 @@ folio upload --title "Release notes" ./notes.md
 
 ## Guides
 
-[Connect an MCP agent](docs/agents/) · [Sharing and rendering](docs/sharing/) · [Security and backups](docs/security/) · [Development](docs/development/)
+[Connect an MCP agent](docs/agents.md) · [Sharing and rendering](docs/sharing.md) · [Security and backups](docs/security.md) · [Development](docs/development.md)
 
 [MIT license](LICENSE)

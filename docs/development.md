@@ -1,6 +1,6 @@
 # Development
 
-Install the [build prerequisites](../self-hosting/#build-from-source) and run `pnpm install --frozen-lockfile`.
+Install the [build prerequisites](self-hosting.md#build-from-source) and run `pnpm install --frozen-lockfile`.
 
 Run `pnpm format` to apply oxfmt and gofmt. Leave a blank line between functions. Both formatters preserve that spacing.
 
@@ -18,6 +18,6 @@ The optional Playwright check `node check.mjs` uses a running local server, `~/.
 
 ## Brand assets
 
-Edit [the SVG favicon](../../public/favicon.svg) and run `pnpm icons` to regenerate the ICO, Apple touch icon and social preview. The script uses Playwright Chromium. Set `CHROME` to your Chromium executable if needed.
+Edit [the SVG favicon](../public/favicon.svg) and run `pnpm icons` to regenerate the ICO, Apple touch icon and social preview. The script uses Playwright Chromium. Set `CHROME` to your Chromium executable if needed.
 
-[Back to Folio](../../README.md)
+[Back to Folio](../README.md)

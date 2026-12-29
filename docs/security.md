@@ -16,4 +16,4 @@ Keep environment files, the SQLite database, and backups private. Use the SQLite
 sqlite3 /path/to/folio.db ".backup '/path/to/folio-backup.db'"
 ```
 
-[Back to Folio](../../README.md)
+[Back to Folio](../README.md)
