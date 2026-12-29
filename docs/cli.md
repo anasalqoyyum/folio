@@ -21,7 +21,7 @@ folio upload ./plan.html
 folio upload --title "Release notes" ./notes.md
 ```
 
-Each upload creates a private artifact and prints its owner URL. The CLI accepts UTF-8 files up to 4 MiB with the extensions `.html`, `.htm`, `.md`, or `.markdown`. By default the filename without its extension becomes the title.
+Each upload creates a private artifact and prints its URL. The CLI accepts UTF-8 files up to 4 MiB with the extensions `.html`, `.htm`, `.md`, or `.markdown`. By default the filename without its extension becomes the title.
 
 With no `FOLIO_URL`, the CLI connects to `http://127.0.0.1:4545`. For this local connection, the CLI reads `AGENT_TOKEN` from `~/.config/folio/agent.env` if `FOLIO_TOKEN` is unset.
 

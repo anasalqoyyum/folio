@@ -26,8 +26,8 @@ Store server environment variables in an environment file outside the checkout. 
 | `MASTER_PASSWORD` | Required. Owner sign-in password. |
 | `AGENT_TOKEN` | Required. Bearer token for the CLI and MCP. Must differ from `MASTER_PASSWORD`. |
 | `DB` | Required. Absolute path to a writable SQLite database file. |
-| `OWNER_URL` | Required. HTTPS origin used for owner links, without a trailing slash. |
-| `PUBLIC_URL` | Optional. HTTPS origin used for guest links, without a trailing slash. Defaults to `OWNER_URL`. |
+| `OWNER_URL` | Required. Primary HTTPS origin, used when `PUBLIC_URL` is unset, without a trailing slash. |
+| `PUBLIC_URL` | Optional. HTTPS origin used for returned artifact and guest links, without a trailing slash. Defaults to `OWNER_URL`. |
 | `LAN_IP` | Optional. Local IP address for a second HTTPS listener on port 4546. |
 | `TLS_DIR` | Required when `LAN_IP` is set. Directory containing `cert.pem` and `key.pem`. |
 

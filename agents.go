@@ -102,7 +102,11 @@ func (a *App) save(id string, d Document) (any, error) {
 			return nil, errors.New("artifact not found")
 		}
 	}
-	return M{"id": id, "url": a.owner + "/#" + id}, nil
+	base := a.public
+	if base == "" {
+		base = a.owner
+	}
+	return M{"id": id, "url": base + "/#" + id}, nil
 }
 
 func tool[T any](s *mcp.Server, name, desc string, f func(T) (any, error)) {

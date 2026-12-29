@@ -197,3 +197,51 @@ func TestPublicMetadata(t *testing.T) {
 		}
 	}
 }
+
+func TestArtifactURLPrefersPublic(t *testing.T) {
+	db, err := database(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+
+	doc := Document{"Note", "markdown", "hello"}
+
+	a := App{
+		db:     db,
+		master: "owner",
+		agent:  "agent",
+		owner:  "https://private.example",
+		public: "https://public.example",
+	}
+	out, err := a.save("", doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := out.(M)
+	if m["url"] != "https://public.example/#"+m["id"].(string) {
+		t.Fatalf("got %v, want public URL", m["url"])
+	}
+
+	b, _ := json.Marshal(doc)
+	r := httptest.NewRequest("POST", "https://public.example/api/artifacts", bytes.NewReader(b))
+	r.Header.Set("Content-Type", "application/json")
+	r.Header.Set("Authorization", "Bearer agent")
+	w := httptest.NewRecorder()
+	a.routes("").ServeHTTP(w, r)
+	var uploaded struct{ ID, URL string }
+	if w.Code != 201 || json.Unmarshal(w.Body.Bytes(), &uploaded) != nil ||
+		uploaded.URL != "https://public.example/#"+uploaded.ID {
+		t.Fatalf("unexpected upload response: %d %s", w.Code, w.Body.String())
+	}
+
+	a.public = ""
+	fallback, err := a.save("", doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fm := fallback.(M)
+	if fm["url"] != "https://private.example/#"+fm["id"].(string) {
+		t.Fatalf("got %v, want owner URL fallback", fm["url"])
+	}
+}
