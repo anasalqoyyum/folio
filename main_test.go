@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -175,5 +176,24 @@ func TestUploadAndHealth(t *testing.T) {
 	}
 	if request("GET", "/healtz", "", nil).Code != 503 {
 		t.Fatal("health failed to detect missing storage")
+	}
+}
+
+func TestPublicMetadata(t *testing.T) {
+	a := App{owner: "https://private.example", public: "https://public.example"}
+	h := a.routes("")
+	for _, path := range []string{"/", "/s"} {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", a.public+path+"?token=private-value", nil))
+		body := w.Body.String()
+		if w.Code != 200 || !strings.Contains(body, `property="og:image" content="https://public.example/social.png"`) {
+			t.Fatalf("missing absolute preview image on %s", path)
+		}
+		if strings.Contains(body, "private.example") || strings.Contains(body, "private-value") {
+			t.Fatalf("private URL information leaked on %s", path)
+		}
+		if strings.Contains(body, "Shared artifact · Folio") != (path == "/s") {
+			t.Fatalf("unexpected guest title on %s", path)
+		}
 	}
 }

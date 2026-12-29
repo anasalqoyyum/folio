@@ -10,6 +10,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"html/template"
 	"log"
 	"net"
 	"net/http"
@@ -27,6 +28,9 @@ import (
 
 //go:embed public/theme.css
 var theme string
+
+//go:embed public/index.html
+var indexHTML string
 
 type M = map[string]any
 
@@ -400,19 +404,40 @@ func (a *App) routes(lan string) http.Handler {
 		}
 	}))
 
-	for _, name := range []string{"app.js", "app.css", "theme.css", "index.html"} {
-		path := "/" + name
-		if name == "index.html" {
-			path = "/{$}"
+	index := template.Must(template.New("index").Parse(indexHTML))
+	page := func(title, description string) http.HandlerFunc {
+		var html bytes.Buffer
+		err := index.Execute(&html, M{
+			"Title":       title,
+			"Description": description,
+			"Image":       a.public + "/social.png",
+		})
+		if err != nil {
+			panic(err)
 		}
-		mux.HandleFunc("GET "+path, func(w http.ResponseWriter, r *http.Request) {
+		return func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Write(html.Bytes())
+		}
+	}
+
+	mux.HandleFunc("GET /{$}", page(
+		"Folio · Private artifact library",
+		"Publish HTML and Markdown with the Folio CLI or an MCP agent. Share private artifacts with expiring guest links.",
+	))
+	mux.HandleFunc("GET /s", page(
+		"Shared artifact · Folio",
+		"Open an artifact shared with you through Folio.",
+	))
+
+	for _, name := range []string{
+		"app.js", "app.css", "theme.css",
+		"favicon.ico", "favicon.svg", "apple-touch-icon.png", "social.png",
+	} {
+		mux.HandleFunc("GET /"+name, func(w http.ResponseWriter, r *http.Request) {
 			http.ServeFile(w, r, "public/"+name)
 		})
 	}
-
-	mux.HandleFunc("GET /s", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, "public/index.html")
-	})
 
 	for _, font := range []string{"geist"} {
 		mux.HandleFunc("GET /"+font+".woff2", func(w http.ResponseWriter, r *http.Request) {
@@ -479,7 +504,7 @@ func (a *App) routes(lan string) http.Handler {
 			"default-src 'none'; "+
 				"script-src 'self' 'unsafe-inline'; "+
 				"style-src 'self' 'unsafe-inline'; "+
-				"img-src data: blob:; "+
+				"img-src 'self' data: blob:; "+
 				"font-src 'self' data:; "+
 				"connect-src 'self'; "+
 				"frame-src 'self'; "+

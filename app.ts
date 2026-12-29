@@ -61,6 +61,7 @@ async function api<T = unknown>(path: string, data?: unknown, method = data ? "P
   if (!res.ok) {
     if (res.status === 401 && !guest) {
       dialog.close();
+      document.title = "Sign in · Folio";
       show("gate");
     }
     throw Error(result.error);
@@ -196,7 +197,7 @@ async function load() {
     read(current);
   } else {
     items = await api<Summary[]>("/library");
-    document.title = "Folio";
+    document.title = "Artifacts · Folio";
     document.querySelector<HTMLIFrameElement>("#reader iframe")!.removeAttribute("srcdoc");
     render();
     show("library");

@@ -6,8 +6,9 @@
     "start": "go run .",
     "test": "go test ./...",
     "build": "tsc && esbuild app.ts --minify --outfile=public/app.js && go build -o folio .",
-    "format": "oxfmt --write app.ts check.mjs public/*.css public/*.html && gofmt -w *.go cmd/folio/*.go",
-    "format:check": "oxfmt --check app.ts check.mjs public/*.css public/*.html && test -z \"$(gofmt -l *.go cmd/folio/*.go)\""
+    "format": "oxfmt --write app.ts check.mjs scripts/*.mjs public/*.css public/*.html && gofmt -w *.go cmd/folio/*.go",
+    "format:check": "oxfmt --check app.ts check.mjs scripts/*.mjs public/*.css public/*.html && test -z \"$(gofmt -l *.go cmd/folio/*.go)\"",
+    "icons": "node scripts/icons.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^6.0.1"
