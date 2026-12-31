@@ -247,10 +247,13 @@ dialog::backdrop {
   color: var(--danger);
 }
 
-#error:not(:empty) {
+#error {
   position: fixed;
   bottom: 1rem;
   left: 1rem;
+}
+
+#error:not(:empty) {
   background: var(--panel);
   padding: 0.8rem;
 }
@@ -287,7 +290,7 @@ dialog::backdrop {
 
 #library {
   max-width: 1500px;
-  padding: 0 clamp(20px, 4.85vw, 72px);
+  padding: 0 clamp(20px, 4.85vw, 72px) 15px;
 }
 
 #library header {
